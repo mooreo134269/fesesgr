@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线证件照制作 - 一键换底色 | PhotoID</title>
+    <meta name="description" content="免费在线证件照制作工具，一键换底色（红/蓝/白），智能抠图，支持一寸二寸签证照等多种尺寸。纯本地处理，保护隐私。">
+    <meta name="keywords" content="证件照制作,换底色,证件照换背景,一寸照片,二寸照片,智能抠图">
+    <link rel="canonical" href="https://cinebox.eu.cc/">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f7fa; min-height: 100vh; color: #333; }
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+        
+        header { background: #fff; border-bottom: 1px solid #eee; padding: 15px 0; }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; }
+        .logo { font-size: 22px; font-weight: 700; color: #2563eb; text-decoration: none; }
+        .logo span { color: #666; font-size: 13px; font-weight: 400; margin-left: 8px; }
+        
+        .hero { text-align: center; padding: 40px 20px; background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%); color: #fff; }
+        .hero h1 { font-size: 28px; margin-bottom: 10px; }
+        .hero p { opacity: 0.9; font-size: 15px; }
+        
+        .main { padding: 30px 0; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 30px; margin-bottom: 20px; }
+        
+        .upload-area { border: 2px dashed #ddd; border-radius: 10px; padding: 50px 20px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .upload-area:hover, .upload-area.dragover { border-color: #2563eb; background: #f0f7ff; }
+        .upload-area svg { width: 48px; height: 48px; color: #2563eb; margin-bottom: 15px; }
+        .upload-area h3 { font-size: 18px; color: #333; margin-bottom: 8px; }
+        .upload-area p { color: #888; font-size: 14px; }
+        .upload-area input { display: none; }
+        
+        .preview-section { display: none; }
+        .preview-section.active { display: block; }
+        .preview-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .preview-box { background: #f5f7fa; border-radius: 8px; padding: 15px; text-align: center; }
+        .preview-box h4 { font-size: 14px; color: #666; margin-bottom: 10px; }
+        .preview-box canvas { max-width: 100%; border-radius: 4px; }
+        
+        .settings { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .setting-group h4 { font-size: 14px; color: #666; margin-bottom: 12px; }
+        
+        .color-btns { display: flex; gap: 12px; }
+        .color-btn { width: 50px; height: 50px; border-radius: 8px; cursor: pointer; border: 3px solid transparent; transition: all 0.2s; }
+        .color-btn:hover { transform: scale(1.05); }
+        .color-btn.active { border-color: #2563eb; }
+        .color-btn.blue { background: #438edb; }
+        .color-btn.red { background: #d92d2d; }
+        .color-btn.white { background: #fff; border: 2px solid #ddd; }
+        
+        .size-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .size-btn { padding: 12px; background: #f5f7fa; border: 2px solid #eee; border-radius: 6px; cursor: pointer; text-align: center; transition: all 0.2s; }
+        .size-btn:hover { border-color: #2563eb; }
+        .size-btn.active { border-color: #2563eb; background: #f0f7ff; }
+        .size-btn .name { font-size: 14px; font-weight: 600; color: #333; }
+        .size-btn .dims { font-size: 12px; color: #888; margin-top: 2px; }
+        
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px 28px; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s; width: 100%; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-primary:hover { background: #1d4ed8; }
+        .btn-secondary { background: #f5f7fa; color: #333; border: 1px solid #ddd; }
+        .btn-secondary:hover { background: #eee; }
+        .btn-success { background: #10b981; color: #fff; }
+        .btn-success:hover { background: #059669; }
+        .btn svg { width: 18px; height: 18px; }
+        
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; }
+        
+        .status { padding: 12px 16px; background: #f0f7ff; border-radius: 6px; color: #2563eb; font-size: 14px; display: none; align-items: center; gap: 10px; }
+        .status.active { display: flex; }
+        .status svg { animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        
+        .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-top: 30px; }
+        .feature { text-align: center; padding: 20px; background: #fff; border-radius: 8px; }
+        .feature svg { width: 32px; height: 32px; color: #2563eb; margin-bottom: 10px; }
+        .feature h4 { font-size: 15px; margin-bottom: 5px; }
+        .feature p { font-size: 13px; color: #888; }
+        
+        footer { text-align: center; padding: 30px; color: #888; font-size: 13px; border-top: 1px solid #eee; margin-top: 40px; background: #fff; }
+        
+        @media (max-width: 600px) {
+            .preview-grid, .settings, .btn-group { grid-template-columns: 1fr; }
+            .features { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-inner">
+            <a href="/" class="logo">PhotoID<span>证件照制作</span></a>
+        </div>
+    </header>
+
+    <section class="hero">
+        <h1>在线证件照制作与换底色</h1>
+        <p>智能抠图 · 一键换底 · 多种尺寸 · 纯本地处理</p>
+    </section>
+
+    <main class="main">
+        <div class="container">
+            <div class="card">
+                <div class="upload-area" id="uploadArea">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <h3>点击或拖放上传照片</h3>
+                    <p>支持 JPG、PNG、WebP 格式</p>
+                    <input type="file" id="fileInput" accept="image/*">
+                </div>
+
+                <div class="preview-section" id="previewSection">
+                    <div class="status" id="status">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"></path>
+                        </svg>
+                        <span>正在智能抠图...</span>
+                    </div>
+                    <div class="preview-grid">
+                        <div class="preview-box">
+                            <h4>原图</h4>
+                            <canvas id="originalCanvas"></canvas>
+                        </div>
+                        <div class="preview-box">
+                            <h4>效果图</h4>
+                            <canvas id="resultCanvas"></canvas>
+                        </div>
+                    </div>
+                    <div class="settings">
+                        <div class="setting-group">
+                            <h4>背景颜色</h4>
+                            <div class="color-btns">
+                                <div class="color-btn blue active" data-color="#438edb"></div>
+                                <div class="color-btn red" data-color="#d92d2d"></div>
+                                <div class="color-btn white" data-color="#ffffff"></div>
+                            </div>
+                        </div>
+                        <div class="setting-group">
+                            <h4>证件尺寸</h4>
+                            <div class="size-btns">
+                                <div class="size-btn active" data-w="295" data-h="413">
+                                    <div class="name">一寸</div>
+                                    <div class="dims">295×413</div>
+                                </div>
+                                <div class="size-btn" data-w="413" data-h="579">
+                                    <div class="name">二寸</div>
+                                    <div class="dims">413×579</div>
+                                </div>
+                                <div class="size-btn" data-w="390" data-h="567">
+                                    <div class="name">小二寸</div>
+                                    <div class="dims">390×567</div>
+                                </div>
+                                <div class="size-btn" data-w="390" data-h="567">
+                                    <div class="name">签证照</div>
+                                    <div class="dims">390×567</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-success" id="downloadBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                            下载证件照
+                        </button>
+                        <button class="btn btn-secondary" id="resetBtn">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="1 4 1 10 7 10"></polyline>
+                                <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+                            </svg>
+                            重新上传
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="features">
+                <div class="feature">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                    <h4>隐私安全</h4>
+                    <p>纯本地处理，不上传服务器</p>
+                </div>
+                <div class="feature">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <h4>快速处理</h4>
+                    <p>智能抠图，秒级完成</p>
+                </div>
+                <div class="feature">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                    <h4>完全免费</h4>
+                    <p>无需注册，永久免费</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2024 PhotoID 在线证件照制作工具 | cinebox.eu.cc</p>
+    </footer>
+
+    <script>
+        const Tool = {
+            img: null,
+            mask: null,
+            color: '#438edb',
+            size: { w: 295, h: 413 },
+
+            init() {
+                const upload = document.getElementById('uploadArea');
+                const input = document.getElementById('fileInput');
+
+                upload.onclick = () => input.click();
+                upload.ondragover = e => { e.preventDefault(); upload.classList.add('dragover'); };
+                upload.ondragleave = () => upload.classList.remove('dragover');
+                upload.ondrop = e => { e.preventDefault(); upload.classList.remove('dragover'); this.load(e.dataTransfer.files[0]); };
+                input.onchange = e => this.load(e.target.files[0]);
+
+                document.querySelectorAll('.color-btn').forEach(b => b.onclick = () => {
+                    document.querySelectorAll('.color-btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    this.color = b.dataset.color;
+                    if (this.mask) this.render();
+                });
+
+                document.querySelectorAll('.size-btn').forEach(b => b.onclick = () => {
+                    document.querySelectorAll('.size-btn').forEach(x => x.classList.remove('active'));
+                    b.classList.add('active');
+                    this.size = { w: +b.dataset.w, h: +b.dataset.h };
+                    if (this.img) this.process();
+                });
+
+                document.getElementById('downloadBtn').onclick = () => this.download();
+                document.getElementById('resetBtn').onclick = () => this.reset();
+            },
+
+            load(file) {
+                if (!file || !file.type.startsWith('image/')) return alert('请上传图片文件');
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = new Image();
+                    img.onload = () => {
+                        this.img = img;
+                        document.querySelector('.upload-area').style.display = 'none';
+                        document.getElementById('previewSection').classList.add('active');
+                        this.process();
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            },
+
+            process() {
+                const status = document.getElementById('status');
+                status.classList.add('active');
+
+                setTimeout(() => {
+                    const oc = document.getElementById('originalCanvas');
+                    const octx = oc.getContext('2d');
+                    const scale = Math.min(200 / this.img.width, 200 / this.img.height);
+                    oc.width = this.img.width * scale;
+                    oc.height = this.img.height * scale;
+                    octx.drawImage(this.img, 0, 0, oc.width, oc.height);
+
+                    const tmp = document.createElement('canvas');
+                    tmp.width = this.img.width;
+                    tmp.height = this.img.height;
+                    const tctx = tmp.getContext('2d');
+                    tctx.drawImage(this.img, 0, 0);
+                    const data = tctx.getImageData(0, 0, tmp.width, tmp.height).data;
+
+                    const bg = this.getBg(data, tmp.width, tmp.height);
+                    const maskData = tctx.createImageData(tmp.width, tmp.height);
+                    const md = maskData.data;
+
+                    for (let i = 0; i < data.length; i += 4) {
+                        const diff = Math.sqrt((data[i] - bg.r) ** 2 + (data[i + 1] - bg.g) ** 2 + (data[i + 2] - bg.b) ** 2);
+                        const skin = this.isSkin(data[i], data[i + 1], data[i + 2]);
+                        md[i] = md[i + 1] = md[i + 2] = 255;
+                        md[i + 3] = (diff > 50 || skin) ? 255 : Math.min(255, diff * 4);
+                    }
+
+                    this.mask = maskData;
+                    this.render();
+                    status.classList.remove('active');
+                }, 100);
+            },
+
+            getBg(data, w, h) {
+                let r = 0, g = 0, b = 0, n = 0;
+                for (let x = 0; x < w; x += 20) {
+                    const ti = x * 4, bi = ((h - 1) * w + x) * 4;
+                    r += data[ti] + data[bi]; g += data[ti + 1] + data[bi + 1]; b += data[ti + 2] + data[bi + 2]; n += 2;
+                }
+                return { r: r / n, g: g / n, b: b / n };
+            },
+
+            isSkin(r, g, b) {
+                const h = this.rgb2h(r, g, b);
+                return h >= 0 && h <= 50;
+            },
+
+            rgb2h(r, g, b) {
+                r /= 255; g /= 255; b /= 255;
+                const max = Math.max(r, g, b), min = Math.min(r, g, b);
+                let h = 0;
+                if (max !== min) {
+                    const d = max - min;
+                    if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+                    else if (max === g) h = ((b - r) / d + 2) / 6;
+                    else h = ((r - g) / d + 4) / 6;
+                }
+                return h * 360;
+            },
+
+            render() {
+                const rc = document.getElementById('resultCanvas');
+                const rctx = rc.getContext('2d');
+                rc.width = this.size.w;
+                rc.height = this.size.h;
+
+                rctx.fillStyle = this.color;
+                rctx.fillRect(0, 0, rc.width, rc.height);
+
+                const ratio = this.img.width / this.img.height;
+                const dratio = this.size.w / this.size.h;
+                let dw, dh, dx, dy;
+                if (ratio > dratio) {
+                    dh = this.size.h; dw = dh * ratio; dx = (this.size.w - dw) / 2; dy = 0;
+                } else {
+                    dw = this.size.w; dh = dw / ratio; dx = 0; dy = (this.size.h - dh) / 2;
+                }
+
+                const tmp = document.createElement('canvas');
+                tmp.width = dw; tmp.height = dh;
+                const tctx = tmp.getContext('2d');
+                tctx.drawImage(this.img, 0, 0, dw, dh);
+
+                const maskTmp = document.createElement('canvas');
+                maskTmp.width = dw; maskTmp.height = dh;
+                const mctx = maskTmp.getContext('2d');
+                const scaledMask = mctx.createImageData(dw, dh);
+                
+                for (let y = 0; y < dh; y++) {
+                    for (let x = 0; x < dw; x++) {
+                        const sx = Math.floor(x * this.img.width / dw);
+                        const sy = Math.floor(y * this.img.height / dh);
+                        const si = (sy * this.img.width + sx) * 4;
+                        const di = (y * dw + x) * 4;
+                        scaledMask.data[di] = this.mask.data[si];
+                        scaledMask.data[di + 1] = this.mask.data[si + 1];
+                        scaledMask.data[di + 2] = this.mask.data[si + 2];
+                        scaledMask.data[di + 3] = this.mask.data[si + 3];
+                    }
+                }
+                mctx.putImageData(scaledMask, 0, 0);
+
+                tctx.globalCompositeOperation = 'destination-in';
+                tctx.drawImage(maskTmp, 0, 0);
+                tctx.globalCompositeOperation = 'source-over';
+
+                rctx.drawImage(tmp, dx, dy);
+            },
+
+            download() {
+                const rc = document.getElementById('resultCanvas');
+                const a = document.createElement('a');
+                a.download = `证件照_${Date.now()}.jpg`;
+                a.href = rc.toDataURL('image/jpeg', 0.95);
+                a.click();
+            },
+
+            reset() {
+                this.img = this.mask = null;
+                document.querySelector('.upload-area').style.display = 'block';
+                document.getElementById('previewSection').classList.remove('active');
+                document.getElementById('fileInput').value = '';
+            }
+        };
+
+        Tool.init();
+    </script>
+</body>
+</html>

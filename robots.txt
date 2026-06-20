@@ -1,0 +1,27 @@
+# robots.txt for PhotoID 在线证件照制作工具
+# https://cinebox.eu.cc/
+
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://cinebox.eu.cc/sitemap.xml
+
+# Crawl-delay for polite crawling
+Crawl-delay: 1
+
+# Allow all search engines
+User-agent: Baiduspider
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Sogou
+Allow: /
+
+User-agent: 360Spider
+Allow: /
